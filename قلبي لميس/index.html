@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>إلى خطيبتي الغالية ❤️</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --rose-deep: #8B3A4A;
+      --rose-mid: #C96B7B;
+      --rose-soft: #F7D9DD;
+      --cream: #FFF9F5;
+      --gold: #C89B5E;
+      --ink: #3E2723;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Tajawal', sans-serif;
+      background-color: var(--cream);
+      color: var(--ink);
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    .font-serif-ar {
+      font-family: 'Amiri', serif;
+    }
+
+    #petalsCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    #envelopeOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: radial-gradient(circle at center, #FFF9F5 0%, #F8E5E7 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.9s ease, visibility 0.9s ease;
+    }
+    #envelopeOverlay.hidden-overlay {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .envelope-wrap {
+      position: relative;
+      width: 310px;
+      max-width: 90vw;
+      height: 210px;
+      cursor: pointer;
+      perspective: 900px;
+      transition: transform 0.35s ease;
+    }
+    .envelope-wrap:hover {
+      transform: translateY(-6px) scale(1.02);
+    }
+    .env-body {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(145deg, #FFFDFB, #F9E6E8);
+      border: 1.5px solid #E8C5CA;
+      border-radius: 16px;
+      box-shadow: 0 24px 60px rgba(139, 58, 74, 0.18);
+      overflow: hidden;
+    }
+    .env-body::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top left, rgba(201, 107, 123, 0.08) 50%, transparent 50%),
+                  linear-gradient(to top right, rgba(201, 107, 123, 0.08) 50%, transparent 50%);
+    }
+    .env-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 55%;
+      background: linear-gradient(180deg, #F2D2D7 0%, #E7B9C0 100%);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform-origin: top center;
+      transition: transform 0.75s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 3;
+      border-radius: 16px 16px 0 0;
+    }
+    .envelope-wrap.opening .env-flap {
+      transform: rotateX(180deg);
+    }
+    .wax-seal {
+      position: absolute;
+      top: 44%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 58px;
+      height: 58px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 35% 35%, #D96477, #8B3A4A);
+      box-shadow: 0 6px 18px rgba(139, 58, 74, 0.35), inset 0 2px 4px rgba(255,255,255,0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 4;
+      transition: transform 0.4s ease, opacity 0.4s ease;
+    }
+    .envelope-wrap.opening .wax-seal {
+      transform: translate(-50%, -50%) scale(0);
+      opacity: 0;
+    }
+
+    .hero-card {
+      position: relative;
+      overflow: hidden;
+      border-radius: 28px;
+      border: 1px solid #F0D1D6;
+      background:
+        radial-gradient(circle at 15% 20%, rgba(247, 217, 221, 0.85) 0%, transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(200, 155, 94, 0.22) 0%, transparent 45%),
+        linear-gradient(135deg, #FFFDFB 0%, #FCEBEF 50%, #FFF6EE 100%);
+      box-shadow: 0 20px 60px rgba(139, 58, 74, 0.12);
+    }
+    .hero-scrim {
+      position: relative;
+      z-index: 2;
+      background: linear-gradient(180deg, rgba(255, 249, 245, 0.5) 0%, rgba(255, 249, 245, 0.78) 100%);
+    }
+
+    .polaroid {
+      position: relative;
+      background: #FFFDFB;
+      padding: 12px 12px 22px 12px;
+      border-radius: 10px;
+      border: 1px solid #F0DFE2;
+      box-shadow: 0 14px 34px rgba(139, 58, 74, 0.12);
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s ease;
+      cursor: pointer;
+    }
+    .polaroid::before {
+      content: '';
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-2deg);
+      width: 72px;
+      height: 22px;
+      background: rgba(247, 217, 221, 0.78);
+      border: 1px solid rgba(201, 107, 123, 0.18);
+      border-radius: 2px;
+      box-shadow: 0 2px 6px rgba(139, 58, 74, 0.08);
+      z-index: 2;
+    }
+    .polaroid-tilt-1 { transform: rotate(-2.2deg); }
+    .polaroid-tilt-2 { transform: rotate(1.5deg) translateY(6px); }
+    .polaroid-tilt-3 { transform: rotate(-1.5deg); }
+    .polaroid:hover {
+      transform: rotate(0deg) translateY(-6px) scale(1.025);
+      box-shadow: 0 22px 44px rgba(139, 58, 74, 0.2);
+      z-index: 5;
+    }
+
+    .flip-card {
+      perspective: 1000px;
+      height: 175px;
+      cursor: pointer;
+    }
+    .flip-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.65s cubic-bezier(0.34, 1.35, 0.64, 1);
+      transform-style: preserve-3d;
+    }
+    .flip-card.flipped .flip-inner {
+      transform: rotateY(180deg);
+    }
+    .flip-front, .flip-back {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border-radius: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+      text-align: center;
+    }
+    .flip-front {
+      background: linear-gradient(145deg, #FFFFFF, #FDF0F2);
+      border: 1px solid #F0D1D6;
+      box-shadow: 0 10px 25px rgba(139, 58, 74, 0.08);
+    }
+    .flip-back {
+      background: linear-gradient(145deg, #8B3A4A, #B35265);
+      color: #FFF9F5;
+      transform: rotateY(180deg);
+      box-shadow: 0 12px 28px rgba(139, 58, 74, 0.22);
+    }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .vinyl-disc {
+      background:
+        radial-gradient(circle at center, #FFFDFB 0 14%, #C89B5E 14% 18%, #8B3A4A 18% 36%, #2B1A1D 36% 100%);
+      box-shadow: 0 10px 28px rgba(62, 39, 35, 0.25);
+      animation: spinSlow 7s linear infinite;
+      animation-play-state: paused;
+    }
+    .vinyl-disc.playing {
+      animation-play-state: running;
+    }
+    .vinyl-disc::after {
+      content: '';
+      position: absolute;
+      inset: 10%;
+      border-radius: 9999px;
+      border: 1px dashed rgba(255, 255, 255, 0.14);
+      pointer-events: none;
+    }
+
+    @keyframes eqBounce {
+      0%, 100% { height: 6px; }
+      50% { height: 22px; }
+    }
+    .eq-bar {
+      width: 4px;
+      height: 6px;
+      border-radius: 9999px;
+      background: linear-gradient(180deg, #C96B7B, #8B3A4A);
+      animation: eqBounce 0.9s ease-in-out infinite;
+      animation-play-state: paused;
+    }
+    .eq-playing .eq-bar {
+      animation-play-state: running;
+    }
+    .eq-bar:nth-child(2) { animation-delay: 0.18s; }
+    .eq-bar:nth-child(3) { animation-delay: 0.36s; }
+    .eq-bar:nth-child(4) { animation-delay: 0.54s; }
+    .eq-bar:nth-child(5) { animation-delay: 0.25s; }
+
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      14% { transform: scale(1.14); }
+      28% { transform: scale(1); }
+      42% { transform: scale(1.1); }
+      70% { transform: scale(1); }
+    }
+    .heart-pulse {
+      animation: heartbeat 2.4s ease-in-out infinite;
+    }
+
+    @keyframes shakeError {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+    .shake {
+      animation: shakeError 0.4s ease;
+    }
+
+    @keyframes notePop {
+      0% { opacity: 0; transform: scale(0.92) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .note-pop {
+      animation: notePop 0.4s ease;
+    }
+
+    .fade-up {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.75s ease, transform 0.75s ease;
+    }
+    .fade-up.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(90px);
+      opacity: 0;
+      transition: all 0.35s ease;
+      z-index: 90;
+    }
+    #toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    .letter-paper {
+      background: linear-gradient(180deg, #FFFDFB 0%, #FFF7F4 100%);
+      border: 1px solid #EED6D9;
+      box-shadow: 0 18px 45px rgba(139, 58, 74, 0.08);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-rose-200 selection:text-rose-950">
+
+  <!-- مشغّل MP3 المدمج في المتصفح (يعمل محلياً وعلى الموبايل وبدون يوتيوب) -->
+  <audio id="bgAudio" preload="auto"></audio>
+
+  <canvas id="petalsCanvas"></canvas>
+
+  <div id="envelopeOverlay" role="dialog" aria-label="رسالة مغلفة">
+    <div class="flex flex-col items-center text-center px-6">
+      <p class="text-sm tracking-wide text-[#8B3A4A]/80 mb-2">لديكِ رسالة خاصة ✨</p>
+      <h1 id="overlayTitle" class="font-serif-ar text-3xl sm:text-4xl font-bold text-[#8B3A4A] mb-8">إلى خطيبتي الغالية</h1>
+
+      <div id="envelopeTrigger" class="envelope-wrap" tabindex="0" role="button" aria-label="اضغطي لفتح الرسالة">
+        <div class="env-body flex items-end justify-center pb-5">
+          <span class="font-serif-ar text-lg text-[#8B3A4A]/85">اضغطي لفتح الظرف</span>
+        </div>
+        <div class="env-flap"></div>
+        <div class="wax-seal heart-pulse">
+          <i data-lucide="heart" class="w-6 h-6 text-white fill-white"></i>
+        </div>
+      </div>
+
+      <div class="mt-8 w-full max-w-[270px] space-y-2.5">
+        <input
+          id="passInput"
+          type="password"
+          placeholder="اكتبي كلمة السر السرية..."
+          class="w-full text-center rounded-full border border-[#E8C5CA] bg-white/90 px-4 py-2.5 text-sm text-[#3E2723] shadow-sm focus:outline-none focus:ring-2 focus:ring-rose-300"
+        />
+        <button
+          id="unlockBtn"
+          type="button"
+          class="w-full py-2.5 rounded-full bg-[#8B3A4A] text-white text-sm font-medium shadow-md hover:bg-[#732E3C] transition"
+        >
+          افتحي الرسالة والأغنية ❤️
+        </button>
+        <p id="passError" class="hidden text-xs text-rose-700 font-medium">كلمة السر غير صحيحة، حاولي تاني يا حلوة 😉</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="fixed top-4 left-4 z-40 flex items-center gap-2">
+    <button id="musicBtn" title="تشغيل أو إيقاف الأغنية" class="w-10 h-10 rounded-full bg-white/85 backdrop-blur border border-[#EED6D9] text-[#8B3A4A] shadow-md hover:bg-rose-50 transition flex items-center justify-center">
+      <i id="musicIcon" data-lucide="volume-x" class="w-4 h-4"></i>
+    </button>
+    <button id="openSettingsBtn" title="تخصيص الأسماء والرسالة" class="h-10 px-3.5 rounded-full bg-white/85 backdrop-blur border border-[#EED6D9] text-[#8B3A4A] shadow-md hover:bg-rose-50 transition flex items-center gap-1.5 text-sm font-medium">
+      <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+      <span class="hidden sm:inline">تخصيص</span>
+    </button>
+  </div>
+
+  <main class="relative z-20 max-w-4xl mx-auto px-4 sm:px-6 pt-16 pb-20 space-y-14 sm:space-y-20">
+
+    <section class="hero-card">
+      <div class="hero-scrim px-6 py-16 sm:py-24 text-center flex flex-col items-center">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/80 border border-[#EED6D9] text-xs sm:text-sm text-[#8B3A4A] mb-6 shadow-sm">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5 text-[#C89B5E]"></i>
+          <span>مُهدى من القلب بكل حب</span>
+        </div>
+
+        <h1 class="font-serif-ar text-4xl sm:text-6xl font-bold text-[#8B3A4A] leading-tight mb-4">
+          إلى <span id="heroFianceeName">أميرتي الغالية</span>
+        </h1>
+        <p id="heroSubtitle" class="max-w-xl text-base sm:text-lg text-[#5D4037] leading-relaxed mb-8">
+          كتبت لكِ هذه الصفحة بيدي وسطور الكود، لتبقى تذكاراً صغيراً يحكي كم أصبحت أيامي أجمل منذ دخولكِ حياتي.
+        </p>
+
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          <a href="#gallerySection" class="px-6 py-2.5 rounded-full bg-[#8B3A4A] text-white font-medium shadow-lg shadow-rose-900/20 hover:bg-[#732E3C] transition flex items-center gap-2">
+            <i data-lucide="images" class="w-4 h-4"></i>
+            <span>ألبوم صوركِ</span>
+          </a>
+          <a href="#songSection" class="px-6 py-2.5 rounded-full bg-white/90 text-[#8B3A4A] border border-[#E8C5CA] font-medium hover:bg-rose-50 transition flex items-center gap-2">
+            <i data-lucide="music-2" class="w-4 h-4"></i>
+            <span>أغانيكِ المفضلة</span>
+          </a>
+          <button id="celebrateHeroBtn" class="px-5 py-2.5 rounded-full bg-white/90 text-[#8B3A4A] border border-[#E8C5CA] font-medium hover:bg-rose-50 transition flex items-center gap-2">
+            <i data-lucide="heart" class="w-4 h-4 fill-[#C96B7B] text-[#C96B7B]"></i>
+            <span>أرسلي قلباً</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="fade-up text-center">
+      <div class="inline-flex items-center gap-2 text-[#8B3A4A] mb-2">
+        <i data-lucide="clock" class="w-4 h-4 text-[#C89B5E]"></i>
+        <h2 class="font-serif-ar text-2xl sm:text-3xl font-bold">معاً منذ أجمل يوم</h2>
+      </div>
+      <p id="dateDisplayLabel" class="text-sm text-[#6D4C41] mb-6"></p>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 max-w-2xl mx-auto">
+        <div class="bg-white/90 rounded-2xl border border-[#F0D1D6] p-4 sm:p-5 shadow-sm">
+          <div id="countDays" class="font-serif-ar text-3xl sm:text-4xl font-bold text-[#8B3A4A]">0</div>
+          <div class="text-xs sm:text-sm text-[#6D4C41] mt-1">يوم</div>
+        </div>
+        <div class="bg-white/90 rounded-2xl border border-[#F0D1D6] p-4 sm:p-5 shadow-sm">
+          <div id="countHours" class="font-serif-ar text-3xl sm:text-4xl font-bold text-[#8B3A4A]">0</div>
+          <div class="text-xs sm:text-sm text-[#6D4C41] mt-1">ساعة</div>
+        </div>
+        <div class="bg-white/90 rounded-2xl border border-[#F0D1D6] p-4 sm:p-5 shadow-sm">
+          <div id="countMinutes" class="font-serif-ar text-3xl sm:text-4xl font-bold text-[#8B3A4A]">0</div>
+          <div class="text-xs sm:text-sm text-[#6D4C41] mt-1">دقيقة</div>
+        </div>
+        <div class="bg-white/90 rounded-2xl border border-[#F0D1D6] p-4 sm:p-5 shadow-sm">
+          <div id="countSeconds" class="font-serif-ar text-3xl sm:text-4xl font-bold text-[#C96B7B]">0</div>
+          <div class="text-xs sm:text-sm text-[#6D4C41] mt-1">ثانية</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="gallerySection" class="fade-up scroll-mt-10">
+      <div class="text-center mb-10">
+        <div class="inline-flex items-center gap-2 text-[#C89B5E] text-xs font-medium mb-1">
+          <i data-lucide="camera" class="w-4 h-4"></i>
+          <span>لحظات لا تُنسى</span>
+        </div>
+        <h2 class="font-serif-ar text-3xl sm:text-4xl font-bold text-[#8B3A4A] mb-2">أجمل صوركِ يا أميرتي</h2>
+        <p class="text-sm text-[#6D4C41]">اضغطي على أي صورة لفتحها بحجم كبير ✨</p>
+      </div>
+
+      <div id="galleryGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-8 sm:gap-6 max-w-3xl mx-auto px-2"></div>
+    </section>
+
+    <section id="songSection" class="fade-up scroll-mt-10">
+      <div class="max-w-2xl mx-auto bg-gradient-to-br from-[#FFFDFB] via-[#FFF6F7] to-[#FBF0F2] border border-[#EED6D9] rounded-3xl p-6 sm:p-8 shadow-md">
+        <div class="flex flex-col sm:flex-row items-center gap-6">
+          <div class="relative shrink-0">
+            <div id="vinylDisc" class="vinyl-disc relative w-28 h-28 sm:w-32 sm:h-32 rounded-full flex items-center justify-center">
+              <i data-lucide="heart" class="w-4 h-4 text-[#8B3A4A] fill-[#8B3A4A] relative z-10"></i>
+            </div>
+          </div>
+
+          <div class="flex-1 text-center sm:text-right space-y-2.5">
+            <div class="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1 rounded-full bg-white/85 border border-[#EED6D9] text-[#8B3A4A]">
+              <i data-lucide="music-2" class="w-3.5 h-3.5 text-[#C89B5E]"></i>
+              <span>أغانيكِ المفضلة — إليسا 🎵</span>
+            </div>
+            <h2 id="currentSongTitle" class="font-serif-ar text-2xl sm:text-3xl font-bold text-[#8B3A4A]">أجمل إحساس — إليسا</h2>
+            <p class="text-xs sm:text-sm text-[#6D4C41] leading-relaxed">
+              فعلاً وجودكِ في حياتي هو «أجمل إحساس»، وكل أيامي «عيشالك» وبقربكِ تحلو ✨
+            </p>
+
+            <!-- أزرار اختيار الأغنية -->
+            <div id="songSelector" class="flex flex-wrap items-center justify-center sm:justify-start gap-2 pt-1"></div>
+
+            <!-- أزرار التحكم بالصوت -->
+            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-3 pt-2">
+              <button id="cardPlayBtn" type="button" class="px-5 py-2 rounded-full bg-[#8B3A4A] text-white text-sm font-medium shadow-md hover:bg-[#732E3C] transition inline-flex items-center gap-2">
+                <i id="cardPlayIcon" data-lucide="play" class="w-4 h-4 fill-white"></i>
+                <span id="cardPlayLabel">تشغيل الأغنية</span>
+              </button>
+              <button id="nextSongBtn" type="button" class="px-4 py-2 rounded-full bg-white text-[#8B3A4A] border border-[#E8C5CA] text-xs font-medium hover:bg-rose-50 transition inline-flex items-center gap-1.5">
+                <i data-lucide="skip-back" class="w-3.5 h-3.5"></i>
+                <span>الأغنية التالية</span>
+              </button>
+              <div id="eqBars" class="flex items-end gap-1 h-6 pr-1" aria-hidden="true">
+                <span class="eq-bar"></span>
+                <span class="eq-bar"></span>
+                <span class="eq-bar"></span>
+                <span class="eq-bar"></span>
+                <span class="eq-bar"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="letterSection" class="fade-up scroll-mt-10">
+      <div class="letter-paper rounded-3xl p-6 sm:p-10 relative">
+        <div class="flex items-center justify-between mb-6 border-b border-[#F2DFE2] pb-4">
+          <div class="flex items-center gap-2.5">
+            <span class="w-9 h-9 rounded-full bg-rose-50 border border-[#F0D1D6] flex items-center justify-center text-[#8B3A4A]">
+              <i data-lucide="feather" class="w-4 h-4"></i>
+            </span>
+            <h2 class="font-serif-ar text-2xl sm:text-3xl font-bold text-[#8B3A4A]">رسالة من القلب</h2>
+          </div>
+          <button id="replayTypeBtn" class="text-xs text-[#8B3A4A] hover:underline flex items-center gap-1">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+            <span>إعادة الكتابة</span>
+          </button>
+        </div>
+
+        <p id="letterText" class="font-serif-ar text-xl sm:text-2xl leading-loose text-[#4E342E] whitespace-pre-line min-h-[160px]"></p>
+
+        <div class="mt-8 pt-4 border-t border-[#F2DFE2] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <span class="text-sm text-[#6D4C41]">بكل الحب دائماً،</span>
+          <span id="senderSign" class="font-serif-ar text-2xl font-bold text-[#8B3A4A]">خطيبك المحب ❤️</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="fade-up">
+      <div class="text-center mb-7">
+        <h2 class="font-serif-ar text-3xl font-bold text-[#8B3A4A] mb-2">أشياء أحبها فيكِ</h2>
+        <p class="text-sm text-[#6D4C41]">اضغطي على كل بطاقة لتكتشفي السر خلفها ✨</p>
+      </div>
+      <div id="reasonsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <section class="fade-up">
+      <div class="bg-white/90 border border-[#EED6D9] rounded-3xl p-6 sm:p-9 text-center shadow-sm max-w-2xl mx-auto">
+        <div class="w-12 h-12 mx-auto rounded-full bg-amber-50 border border-[#E8D5B7] flex items-center justify-center text-[#C89B5E] mb-3">
+          <i data-lucide="sparkles" class="w-6 h-6"></i>
+        </div>
+        <h2 class="font-serif-ar text-3xl font-bold text-[#8B3A4A] mb-2">برطمان رسائل الحب</h2>
+        <p class="text-sm text-[#6D4C41] mb-6">كلما اشتقتِ لكلمة حلوة، اسحبي رسالة جديدة من البرطمان</p>
+
+        <div id="jarNoteBox" class="min-h-[86px] flex items-center justify-center rounded-2xl bg-[#FFF6F7] border border-dashed border-[#E8C5CA] px-5 py-4 mb-5">
+          <p id="jarNoteText" class="font-serif-ar text-xl sm:text-2xl text-[#8B3A4A] leading-relaxed">اضغطي على الزر بالأسفل لتسحبي رسالتكِ الأولى 💌</p>
+        </div>
+
+        <button id="drawNoteBtn" class="px-6 py-2.5 rounded-full bg-[#C89B5E] text-white font-medium shadow-md hover:bg-[#B2864B] transition inline-flex items-center gap-2">
+          <i data-lucide="gift" class="w-4 h-4"></i>
+          <span>اسحبي رسالة جديدة</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="fade-up">
+      <div class="text-center mb-8">
+        <h2 class="font-serif-ar text-3xl font-bold text-[#8B3A4A] mb-2">محطاتنا الجميلة</h2>
+        <p class="text-sm text-[#6D4C41]">لحظات صغيرة صنعت أجمل قصة</p>
+      </div>
+
+      <div id="timelineContainer" class="relative max-w-2xl mx-auto pr-8 space-y-6">
+        <div class="absolute top-2 bottom-2 right-3 w-0.5 bg-gradient-to-b from-[#E8C5CA] via-[#C96B7B] to-[#C89B5E]"></div>
+      </div>
+    </section>
+
+    <section class="fade-up">
+      <div class="text-center mb-7">
+        <div class="inline-flex items-center gap-1.5 text-xs font-medium text-[#C89B5E] mb-1">
+          <i data-lucide="sun" class="w-4 h-4"></i>
+          <span>تفاصيل صغيرة</span>
+        </div>
+        <h2 class="font-serif-ar text-3xl font-bold text-[#8B3A4A] mb-2">أشياء تذكّرني بكِ كل يوم</h2>
+        <p class="text-sm text-[#6D4C41]">لأنكِ حاضرة معي في أجمل تفاصيل اليوم</p>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-3xl mx-auto">
+        <div class="bg-white/90 border border-[#F0D1D6] rounded-2xl p-5 flex items-start gap-4 shadow-sm hover:shadow-md transition">
+          <span class="w-11 h-11 shrink-0 rounded-2xl bg-amber-50 border border-[#E8D5B7] flex items-center justify-center text-[#C89B5E]">
+            <i data-lucide="coffee" class="w-5 h-5"></i>
+          </span>
+          <div>
+            <h3 class="font-serif-ar text-xl font-bold text-[#8B3A4A] mb-1">قهوة الصباح</h3>
+            <p class="text-sm text-[#5D4037] leading-relaxed">كل صباح أتمناه يبدأ معكِ وبابتسامتكِ الهادئة قبل أي شيء.</p>
+          </div>
+        </div>
+        <div class="bg-white/90 border border-[#F0D1D6] rounded-2xl p-5 flex items-start gap-4 shadow-sm hover:shadow-md transition">
+          <span class="w-11 h-11 shrink-0 rounded-2xl bg-rose-50 border border-[#F0D1D6] flex items-center justify-center text-[#C96B7B]">
+            <i data-lucide="flower-2" class="w-5 h-5"></i>
+          </span>
+          <div>
+            <h3 class="font-serif-ar text-xl font-bold text-[#8B3A4A] mb-1">الورد الوردي</h3>
+            <p class="text-sm text-[#5D4037] leading-relaxed">لأنه يشبه رقتكِ وهدوءكِ وجمالكِ الطبيعي الذي لا يشبه أحداً.</p>
+          </div>
+        </div>
+        <div class="bg-white/90 border border-[#F0D1D6] rounded-2xl p-5 flex items-start gap-4 shadow-sm hover:shadow-md transition">
+          <span class="w-11 h-11 shrink-0 rounded-2xl bg-sky-50 border border-sky-200/70 flex items-center justify-center text-sky-600">
+            <i data-lucide="cloud-rain" class="w-5 h-5"></i>
+          </span>
+          <div>
+            <h3 class="font-serif-ar text-xl font-bold text-[#8B3A4A] mb-1">المطر والجو الهادي</h3>
+            <p class="text-sm text-[#5D4037] leading-relaxed">أجمل لحظة لما يمطر بره ونحكي سوا بدون ما نحس بالوقت.</p>
+          </div>
+        </div>
+        <div class="bg-white/90 border border-[#F0D1D6] rounded-2xl p-5 flex items-start gap-4 shadow-sm hover:shadow-md transition">
+          <span class="w-11 h-11 shrink-0 rounded-2xl bg-purple-50 border border-purple-200/70 flex items-center justify-center text-purple-600">
+            <i data-lucide="moon-star" class="w-5 h-5"></i>
+          </span>
+          <div>
+            <h3 class="font-serif-ar text-xl font-bold text-[#8B3A4A] mb-1">سكون الليل والنجوم</h3>
+            <p class="text-sm text-[#5D4037] leading-relaxed">آخر فكرة في بالي قبل النوم وأول دعوة في قلبي كل ليلة.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="fade-up">
+      <div class="max-w-2xl mx-auto bg-white/90 border border-[#EED6D9] rounded-3xl p-6 sm:p-8 shadow-sm">
+        <div class="flex items-center justify-between flex-wrap gap-2 mb-5">
+          <div>
+            <h2 class="font-serif-ar text-2xl sm:text-3xl font-bold text-[#8B3A4A]">أحلامنا القادمة معاً</h2>
+            <p class="text-xs sm:text-sm text-[#6D4C41]">ضعي علامة على كل أمنية نحققها خطوة بخطوة</p>
+          </div>
+          <span id="bucketProgress" class="text-xs font-medium px-3 py-1 rounded-full bg-rose-50 text-[#8B3A4A] border border-[#F0D1D6]">0 / 0</span>
+        </div>
+        <div id="bucketList" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <section class="fade-up">
+      <div class="bg-gradient-to-br from-[#FFFDFB] to-[#FCEBEF] border border-[#EED6D9] rounded-3xl p-8 sm:p-10 text-center shadow-lg shadow-rose-900/5">
+        <div class="w-14 h-14 mx-auto rounded-full bg-rose-100 flex items-center justify-center mb-4 heart-pulse">
+          <i data-lucide="heart-handshake" class="w-7 h-7 text-[#8B3A4A]"></i>
+        </div>
+        <h2 class="font-serif-ar text-3xl sm:text-4xl font-bold text-[#8B3A4A] mb-3">وعد صغير بيننا</h2>
+        <p class="text-[#5D4037] text-base sm:text-lg mb-7 max-w-md mx-auto">
+          هل توافقين أن نبقى معاً في كل لحظة حلوة وصعبة، ونصنع أجمل الذكريات للأبد؟
+        </p>
+
+        <div id="promiseButtons" class="flex flex-wrap items-center justify-center gap-4 min-h-[56px]">
+          <button id="yesPromiseBtn" class="px-8 py-3 rounded-full bg-[#8B3A4A] text-white font-bold text-base shadow-lg shadow-rose-900/20 hover:bg-[#732E3C] hover:scale-105 transition">
+            أكيد، للأبد! ❤️
+          </button>
+          <button id="maybePromiseBtn" class="px-6 py-3 rounded-full bg-white text-[#8B3A4A] border border-[#E8C5CA] font-medium hover:bg-rose-50 transition">
+            فكّر شوية 😉
+          </button>
+        </div>
+
+        <p id="promiseResponse" class="hidden font-serif-ar text-2xl sm:text-3xl text-[#8B3A4A] font-bold mt-6"></p>
+      </div>
+    </section>
+
+    <footer class="text-center pt-4 text-xs sm:text-sm text-[#6D4C41]/80 space-y-2">
+      <p>صُنعت هذه الصفحة خصيصاً من أجل <span id="footerName" class="font-semibold text-[#8B3A4A]">أميرتي الغالية</span> ♥</p>
+      <p class="text-[11px] opacity-75">يمكنك الضغط على زر «تخصيص» بالأعلى لتعديل الأسماء والتاريخ والرسالة وحفظها مباشرة</p>
+    </footer>
+  </main>
+
+  <div id="lightboxModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="relative max-w-md w-full bg-[#FFFDFB] rounded-2xl p-3 pb-5 shadow-2xl border border-[#EED6D9]">
+      <button id="closeLightboxBtn" aria-label="إغلاق الصورة" class="absolute -top-3 -left-3 w-9 h-9 rounded-full bg-[#8B3A4A] text-white flex items-center justify-center shadow-lg hover:bg-[#732E3C] transition">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+      <img id="lightboxImg" src="" alt="صورة" class="w-full max-h-[65vh] object-cover object-top rounded-xl bg-rose-50" />
+      <p id="lightboxCaption" class="font-serif-ar text-xl text-center text-[#8B3A4A] mt-3 px-2"></p>
+      <div class="flex items-center justify-between mt-3 px-2">
+        <button id="prevPhotoBtn" class="px-3 py-1.5 rounded-full bg-rose-50 text-[#8B3A4A] text-xs font-medium hover:bg-rose-100 transition inline-flex items-center gap-1">
+          <i data-lucide="chevron-right" class="w-4 h-4"></i>
+          <span>السابقة</span>
+        </button>
+        <span id="lightboxCounter" class="text-xs text-[#6D4C41]">1 / 3</span>
+        <button id="nextPhotoBtn" class="px-3 py-1.5 rounded-full bg-rose-50 text-[#8B3A4A] text-xs font-medium hover:bg-rose-100 transition inline-flex items-center gap-1">
+          <span>التالية</span>
+          <i data-lucide="chevron-left" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40 backdrop-blur-sm p-4">
+    <div class="bg-[#FFFDFB] border border-[#EED6D9] rounded-3xl w-full max-w-lg max-h-[88vh] overflow-y-auto p-6 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-[#F2DFE2] pb-3 mb-5">
+        <h3 class="font-serif-ar text-2xl font-bold text-[#8B3A4A]">تخصيص الصفحة</h3>
+        <button id="closeSettingsBtn" class="w-8 h-8 rounded-full hover:bg-rose-50 flex items-center justify-center text-[#8B3A4A]">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="settingsForm" class="space-y-4 text-sm">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[#5D4037] font-medium mb-1">اسم خطيبتك</label>
+            <input id="inputFiancee" type="text" class="w-full rounded-xl border border-[#E8C5CA] px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-rose-300" />
+          </div>
+          <div>
+            <label class="block text-[#5D4037] font-medium mb-1">اسمك (التوقيع)</label>
+            <input id="inputSender" type="text" class="w-full rounded-xl border border-[#E8C5CA] px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-rose-300" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[#5D4037] font-medium mb-1">تاريخ بداية قصتكما / الخطوبة</label>
+          <input id="inputDate" type="date" class="w-full rounded-xl border border-[#E8C5CA] px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-rose-300" />
+        </div>
+
+        <div>
+          <label class="block text-[#5D4037] font-medium mb-1">العنوان الفرعي أسفل الاسم</label>
+          <input id="inputSubtitle" type="text" class="w-full rounded-xl border border-[#E8C5CA] px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-rose-300" />
+        </div>
+
+        <div>
+          <label class="block text-[#5D4037] font-medium mb-1">نص الرسالة الرومانسية</label>
+          <textarea id="inputLetter" rows="5" class="w-full rounded-xl border border-[#E8C5CA] px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-rose-300 leading-relaxed"></textarea>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[#F2DFE2]">
+          <button type="button" id="resetDefaultBtn" class="text-xs text-[#8B3A4A]/80 hover:text-[#8B3A4A] underline">
+            استعادة النص الافتراضي
+          </button>
+          <div class="flex items-center gap-2">
+            <button type="button" id="cancelSettingsBtn" class="px-4 py-2 rounded-full border border-[#E8C5CA] text-[#5D4037] hover:bg-rose-50 transition">
+              إلغاء
+            </button>
+            <button type="submit" class="px-5 py-2 rounded-full bg-[#8B3A4A] text-white font-medium hover:bg-[#732E3C] transition">
+              حفظ وتطبيق
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="px-5 py-2.5 rounded-full bg-[#8B3A4A] text-white text-sm shadow-xl flex items-center gap-2">
+    <i data-lucide="heart" class="w-4 h-4 fill-white"></i>
+    <span id="toastMsg">تم الحفظ</span>
+  </div>
+
+  <script>
+    const SECRET_PASSWORD = 'ميمو';
+
+    /* الأغنيتان المرفوعتان — ضعهما بنفس الاسم في نفس المجلد مع index.html */
+    const SONGS = [
+      {
+        title: 'أجمل إحساس — إليسا',
+        short: '💗 أجمل إحساس',
+        file: 'إليسا – أجمل إحساس _ Official Music Video _ Elissa – Agmal Ihsas(MP3_160K).mp3'
+      },
+      {
+        title: 'عيشالك — إليسا',
+        short: '🎶 عيشالك',
+        file: 'اليسا - عيشالك Elissa - Aayshalak(MP3_160K).mp3'
+      }
+    ];
+
+    const PHOTOS = [
+      {
+        src: 'IMG-20261210-WA0011.jpg',
+        caption: 'الضحكة الهادية اللي بتسرق قلبي كل مرة ♥',
+        tag: 'جمالكِ الطبيعي'
+      },
+      {
+        src: 'IMG-20261223-WA0011.jpg',
+        caption: 'ملامحكِ الدافية هي أحلى شيء في يومي ✨',
+        tag: 'نور أيامي'
+      },
+      {
+        src: 'IMG-20261231-WA0001.jpg',
+        caption: 'الملكة (QUEEN) اللي تملّكت قلبي للأبد 👑',
+        tag: 'أميرتي'
+      }
+    ];
+
+    const JAR_NOTES = [
+      'وجودكِ بجانبي يحوّل أبسط الأيام إلى ذكريات لا تُنسى ♥',
+      'لو خيّروني ألف مرة، لاخترت قلبكِ في كل مرة بدون تردد.',
+      'صوتكِ هو أكثر شيء يريح بالي بعد أي يوم متعب.',
+      'أنتِ لستِ فقط خطيبتي، أنتِ صديقتي وبيتي وأماني.',
+      'ابتسامتكِ في الصور حلوة، لكنها على الواقع تسرق أنفاسي.',
+      'كل دعوة في قلبي تبدأ بكِ وتنتهي بسعادتنا معاً.',
+      'معكِ عشت فعلاً «أجمل إحساس» في الكون، وكل أيامي الحلوة «عيشالك» يا حبيبتي 🎵',
+      'يا بختي بكِ، ويا بخت أيامي الجاية اللي هتكون فيها معايا.',
+      'أحب تفاصيلكِ الصغيرة، وطريقتكِ العفوية، وطيبة قلبكِ.',
+      'وعدي لكِ: أن أبقى دائماً سندكِ، وفرحتكِ، وظهركِ للأبد.'
+    ];
+
+    const DEFAULT_BUCKET = [
+      { id: 'b1', text: 'سهرة قهوة هادئة ونحكي فيها عن كل أحلامنا', done: false },
+      { id: 'b2', text: 'تصوير ألبوم صور مميز لنا سوا في مكان جديد', done: false },
+      { id: 'b3', text: 'رحلتنا وسفرنا الأول معاً بعد الزواج', done: false },
+      { id: 'b4', text: 'تجهيز بيتنا الدافئ بأدق التفاصيل التي تحبينها', done: false },
+      { id: 'b5', text: 'مراجعة هذه الصفحة سوا بعد سنين ونضحك من القلب', done: false }
+    ];
+
+    const DEFAULT_DATA = {
+      fianceeName: 'أميرتي الغالية',
+      senderName: 'خطيبك المحب ❤️',
+      startDate: '2026-01-01',
+      subtitle: 'كتبت لكِ هذه الصفحة بيدي وسطور الكود، لتبقى تذكاراً صغيراً يحكي كم أصبحت أيامي أجمل منذ دخولكِ حياتي.',
+      letter: `حبيبتي الغالية،
+
+منذ اللحظة التي دخلتِ فيها حياتي، تغيّر معنى الأيام والأوقات. صار لضحكتكِ أثر يزيل كل تعب، ولوجودكِ طمأنينة لا أشعر بها إلا معكِ.
+
+أردت أن أهديكِ شيئاً مختلفاً يشبهكِ؛ بسيطاً، صادقاً، ودائماً. فكتبت لكِ هذه الصفحة لتذكّركِ دائماً أنكِ أجمل صدفة، وأحلى قرار، وأن قلبي يختاركِ في كل يوم من جديد.
+
+أحبكِ اليوم، وغداً، وطوال العمر.`,
+      reasons: [
+        { title: 'ابتسامتكِ', icon: 'smile', text: 'تضيء يومي كله وتجعلني أنسى أي تعب أو قلق في لحظة واحدة.' },
+        { title: 'طيبة قلبكِ', icon: 'heart', text: 'حنونة في كلماتكِ، صادقة في مشاعركِ، وتمنحين من حولكِ دفئاً نادراً.' },
+        { title: 'ضحكتكِ', icon: 'music', text: 'أجمل صوت أحب أن أسمعه في بداية كل يوم ونهايته.' },
+        { title: 'وقوفكِ بجانبي', icon: 'shield-check', text: 'وجودكِ يمنحني الثقة والقوة لأحلم وأسعى نحو مستقبل يجمعنا.' },
+        { title: 'تفاصيلكِ الصغيرة', icon: 'sparkles', text: 'طريقتكِ في الكلام، اهتمامكِ، وذوقكِ الذي يجعل كل شيء أجمل.' },
+        { title: 'أنتِ كما أنتِ', icon: 'crown', text: 'لأنني لا أريد شيئاً في الدنيا أكثر من أن نبقى معاً بنفس الصدق والمودة.' }
+      ],
+      milestones: [
+        { title: 'أول لقاء / بداية الحكاية', date: 'البداية الأجمل', desc: 'اليوم الذي شعرت فيه أنني أمام إنسانة استثنائية ستغيّر حياتي.' },
+        { title: 'أول حديث طويل', date: 'الانسجام الأول', desc: 'حين مرّت الساعات وكأنها دقائق، وتأكدت أن قلبي وجد وطنه.' },
+        { title: 'يوم الخطوبة المبارك', date: 'وعد العمر', desc: 'أجمل خطوة نحو مستقبل يجمعنا على المودة والرحمة والفرح.' },
+        { title: 'والمزيد في انتظارنا...', date: 'إلى ما لا نهاية', desc: 'رحلاتنا، بيتنا، وذكرياتنا الجميلة التي لم نبدأ بكتابتها بعد.' }
+      ],
+      bucket: DEFAULT_BUCKET
+    };
+
+    const STORAGE_KEY = 'romantic_fiancee_page_v2';
+    let appData = loadAppData();
+    let typingTimer = null;
+    let counterTimer = null;
+    let currentSongIdx = 0;
+    let isMusicPlaying = false;
+    let heartCount = 0;
+    let currentPhotoIdx = 0;
+    let lastNoteIdx = -1;
+
+    const bgAudio = document.getElementById('bgAudio');
+    bgAudio.volume = 0.75;
+
+    function loadSong(idx, autoPlay = false) {
+      currentSongIdx = (idx + SONGS.length) % SONGS.length;
+      const song = SONGS[currentSongIdx];
+      bgAudio.src = encodeURI(song.file);
+      document.getElementById('currentSongTitle').textContent = song.title;
+      renderSongSelector();
+      if (autoPlay) {
+        bgAudio.play().then(() => {
+          isMusicPlaying = true;
+          updateMusicUI(true);
+        }).catch(() => {
+          showToast('تأكدي من وجود ملف الأغنية بجانب الصفحة 🎵');
+        });
+      }
+    }
+
+    function renderSongSelector() {
+      const wrap = document.getElementById('songSelector');
+      wrap.innerHTML = SONGS.map((s, idx) => `
+        <button
+          type="button"
+          data-song-idx="${idx}"
+          class="text-xs font-medium px-3.5 py-1.5 rounded-full border transition ${idx === currentSongIdx ? 'bg-[#8B3A4A] text-white border-[#8B3A4A] shadow-sm' : 'bg-white text-[#8B3A4A] border-[#E8C5CA] hover:bg-rose-50'}"
+        >
+          ${s.short}
+        </button>
+      `).join('');
+
+      wrap.querySelectorAll('button[data-song-idx]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const i = Number(btn.dataset.songIdx);
+          loadSong(i, true);
+          showToast(`تم تشغيل: ${SONGS[i].title}`);
+        });
+      });
+    }
+
+    function updateMusicUI(playing) {
+      const icon = document.getElementById('musicIcon');
+      const cardIcon = document.getElementById('cardPlayIcon');
+      const cardLabel = document.getElementById('cardPlayLabel');
+      const disc = document.getElementById('vinylDisc');
+      const eq = document.getElementById('eqBars');
+
+      if (icon) icon.setAttribute('data-lucide', playing ? 'volume-2' : 'volume-x');
+      if (cardIcon) cardIcon.setAttribute('data-lucide', playing ? 'pause' : 'play');
+      if (cardLabel) cardLabel.textContent = playing ? 'إيقاف مؤقت' : 'تشغيل الأغنية';
+      if (disc) disc.classList.toggle('playing', playing);
+      if (eq) eq.classList.toggle('eq-playing', playing);
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    function playSong() {
+      if (!bgAudio.src) loadSong(currentSongIdx, false);
+      bgAudio.play().then(() => {
+        isMusicPlaying = true;
+        updateMusicUI(true);
+      }).catch(() => {
+        showToast('اضغطي على زر تشغيل الأغنية 🎵');
+      });
+    }
+
+    function toggleMusic() {
+      if (!bgAudio.paused && isMusicPlaying) {
+        bgAudio.pause();
+        isMusicPlaying = false;
+        updateMusicUI(false);
+      } else {
+        playSong();
+      }
+    }
+
+    bgAudio.addEventListener('ended', () => {
+      loadSong(currentSongIdx + 1, true);
+    });
+    bgAudio.addEventListener('pause', () => {
+      isMusicPlaying = false;
+      updateMusicUI(false);
+    });
+    bgAudio.addEventListener('play', () => {
+      isMusicPlaying = true;
+      updateMusicUI(true);
+    });
+
+    function loadAppData() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          return {
+            ...DEFAULT_DATA,
+            ...parsed,
+            bucket: Array.isArray(parsed.bucket) && parsed.bucket.length ? parsed.bucket : DEFAULT_BUCKET
+          };
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_DATA));
+    }
+
+    function saveAppData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2600);
+    }
+
+    function fireConfetti() {
+      if (typeof confetti === 'function') {
+        confetti({
+          particleCount: 65,
+          spread: 70,
+          origin: { y: 0.65 },
+          colors: ['#8B3A4A', '#C96B7B', '#F7D9DD', '#C89B5E', '#FFFFFF']
+        });
+      }
+    }
+
+    function renderGallery() {
+      const grid = document.getElementById('galleryGrid');
+      const tilts = ['polaroid-tilt-1', 'polaroid-tilt-2', 'polaroid-tilt-3'];
+      grid.innerHTML = PHOTOS.map((p, idx) => `
+        <div class="polaroid ${tilts[idx % 3]}" data-photo-idx="${idx}" role="button" tabindex="0" aria-label="عرض صورة ${p.tag}">
+          <div class="overflow-hidden rounded-md bg-rose-50 aspect-[3/4]">
+            <img src="${p.src}" alt="${p.tag}" class="w-full h-full object-cover object-top transition duration-500 hover:scale-105" />
+          </div>
+          <div class="mt-3 text-center px-1">
+            <span class="inline-block text-[10px] font-medium px-2 py-0.5 rounded-full bg-rose-50 text-[#8B3A4A] mb-1">${p.tag}</span>
+            <p class="font-serif-ar text-base text-[#4E342E] leading-snug">${p.caption}</p>
+          </div>
+        </div>
+      `).join('');
+
+      grid.querySelectorAll('.polaroid').forEach(card => {
+        const open = () => openLightbox(Number(card.dataset.photoIdx));
+        card.addEventListener('click', open);
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            open();
+          }
+        });
+      });
+    }
+
+    function openLightbox(idx) {
+      currentPhotoIdx = (idx + PHOTOS.length) % PHOTOS.length;
+      const p = PHOTOS[currentPhotoIdx];
+      document.getElementById('lightboxImg').src = p.src;
+      document.getElementById('lightboxCaption').textContent = p.caption;
+      document.getElementById('lightboxCounter').textContent = `${currentPhotoIdx + 1} / ${PHOTOS.length}`;
+      const modal = document.getElementById('lightboxModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    function closeLightbox() {
+      const modal = document.getElementById('lightboxModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function renderBucketList() {
+      const list = document.getElementById('bucketList');
+      const items = appData.bucket || [];
+      const doneCount = items.filter(i => i.done).length;
+      document.getElementById('bucketProgress').textContent = `${doneCount} / ${items.length}`;
+
+      list.innerHTML = items.map((item) => `
+        <button type="button" data-bucket-id="${item.id}" class="w-full text-right flex items-center gap-3 p-3.5 rounded-2xl border transition ${item.done ? 'bg-rose-50/70 border-[#E8C5CA]' : 'bg-[#FFFDFB] border-[#F0DFE2] hover:bg-rose-50/40'}">
+          <span class="w-6 h-6 shrink-0 rounded-full border-2 flex items-center justify-center transition ${item.done ? 'bg-[#8B3A4A] border-[#8B3A4A] text-white' : 'border-[#D9B6BC] bg-white'}">
+            ${item.done ? '<i data-lucide="check" class="w-3.5 h-3.5"></i>' : ''}
+          </span>
+          <span class="text-sm sm:text-base ${item.done ? 'line-through text-[#8B3A4A]/70' : 'text-[#4E342E]'}">${item.text}</span>
+        </button>
+      `).join('');
+
+      list.querySelectorAll('button[data-bucket-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = appData.bucket.find(x => x.id === btn.dataset.bucketId);
+          if (target) {
+            target.done = !target.done;
+            saveAppData();
+            renderBucketList();
+            if (target.done) {
+              fireConfetti();
+              showToast('خطوة جميلة تحققت سوا! ✨');
+            }
+          }
+        });
+      });
+
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    function renderContent(withTyping = false) {
+      document.title = `إلى ${appData.fianceeName} ❤️`;
+      document.getElementById('overlayTitle').textContent = `إلى ${appData.fianceeName}`;
+      document.getElementById('heroFianceeName').textContent = appData.fianceeName;
+      document.getElementById('heroSubtitle').textContent = appData.subtitle;
+      document.getElementById('senderSign').textContent = appData.senderName;
+      document.getElementById('footerName').textContent = appData.fianceeName;
+
+      const startObj = parseDateSafe(appData.startDate);
+      const formatted = startObj.toLocaleDateString('ar-EG', { year: 'numeric', month: 'long', day: 'numeric' });
+      document.getElementById('dateDisplayLabel').textContent = `منذ ${formatted}`;
+
+      renderGallery();
+      renderBucketList();
+
+      const reasonsGrid = document.getElementById('reasonsGrid');
+      reasonsGrid.innerHTML = appData.reasons.map((item, idx) => `
+        <div class="flip-card" data-idx="${idx}" tabindex="0" role="button" aria-label="اضغطي لفتح بطاقة ${item.title}">
+          <div class="flip-inner">
+            <div class="flip-front">
+              <div class="w-11 h-11 rounded-full bg-rose-50 border border-[#F0D1D6] flex items-center justify-center text-[#8B3A4A] mb-3">
+                <i data-lucide="${item.icon || 'heart'}" class="w-5 h-5"></i>
+              </div>
+              <h3 class="font-serif-ar text-2xl font-bold text-[#8B3A4A]">${item.title}</h3>
+              <span class="text-xs text-[#6D4C41]/70 mt-1">اضغطي للعرض</span>
+            </div>
+            <div class="flip-back">
+              <i data-lucide="heart" class="w-4 h-4 fill-white/80 text-white/80 mb-2"></i>
+              <p class="text-sm sm:text-base leading-relaxed font-medium">${item.text}</p>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      reasonsGrid.querySelectorAll('.flip-card').forEach(card => {
+        const toggle = () => card.classList.toggle('flipped');
+        card.addEventListener('click', toggle);
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            toggle();
+          }
+        });
+      });
+
+      const tl = document.getElementById('timelineContainer');
+      const lineHtml = '<div class="absolute top-2 bottom-2 right-3 w-0.5 bg-gradient-to-b from-[#E8C5CA] via-[#C96B7B] to-[#C89B5E]"></div>';
+      tl.innerHTML = lineHtml + appData.milestones.map((m) => `
+        <div class="relative bg-white/90 border border-[#F0D1D6] rounded-2xl p-5 shadow-sm hover:shadow-md transition">
+          <span class="absolute top-6 -right-[26px] w-4 h-4 rounded-full bg-[#8B3A4A] border-4 border-[#FFF9F5] shadow"></span>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+            <h3 class="font-serif-ar text-xl font-bold text-[#8B3A4A]">${m.title}</h3>
+            <span class="text-xs px-2.5 py-0.5 rounded-full bg-rose-50 text-[#8B3A4A] border border-[#F0D1D6]">${m.date}</span>
+          </div>
+          <p class="text-sm text-[#5D4037] leading-relaxed">${m.desc}</p>
+        </div>
+      `).join('');
+
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+
+      if (withTyping) {
+        startTypingLetter();
+      } else {
+        document.getElementById('letterText').textContent = appData.letter;
+      }
+
+      updateCounter();
+    }
+
+    function parseDateSafe(str) {
+      const parts = (str || '2026-01-01').split('-').map(Number);
+      if (parts.length === 3 && !parts.some(isNaN)) {
+        return new Date(parts[0], parts[1] - 1, parts[2], 0, 0, 0);
+      }
+      return new Date(2026, 0, 1, 0, 0, 0);
+    }
+
+    function updateCounter() {
+      const start = parseDateSafe(appData.startDate).getTime();
+      const now = Date.now();
+      const diff = Math.max(0, now - start);
+
+      document.getElementById('countDays').textContent = Math.floor(diff / (1000 * 60 * 60 * 24));
+      document.getElementById('countHours').textContent = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      document.getElementById('countMinutes').textContent = Math.floor((diff / (1000 * 60)) % 60);
+      document.getElementById('countSeconds').textContent = Math.floor((diff / 1000) % 60);
+    }
+
+    function startTypingLetter() {
+      clearInterval(typingTimer);
+      const el = document.getElementById('letterText');
+      const full = appData.letter || '';
+      el.textContent = '';
+      let i = 0;
+      typingTimer = setInterval(() => {
+        el.textContent += full.charAt(i);
+        i++;
+        if (i >= full.length) clearInterval(typingTimer);
+      }, 24);
+    }
+
+    function initPetals() {
+      const canvas = document.getElementById('petalsCanvas');
+      const ctx = canvas.getContext('2d');
+      let w, h;
+      const resize = () => {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      };
+      resize();
+      window.addEventListener('resize', resize);
+
+      const petals = Array.from({ length: 18 }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: 4 + Math.random() * 6,
+        speedY: 0.4 + Math.random() * 0.7,
+        drift: Math.random() * Math.PI * 2,
+        rot: Math.random() * Math.PI * 2,
+        rotSpeed: (Math.random() - 0.5) * 0.02,
+        color: Math.random() > 0.4 ? 'rgba(227, 152, 165, 0.35)' : 'rgba(200, 155, 94, 0.25)'
+      }));
+
+      const draw = () => {
+        ctx.clearRect(0, 0, w, h);
+        petals.forEach(p => {
+          p.y += p.speedY;
+          p.drift += 0.015;
+          p.x += Math.sin(p.drift) * 0.45;
+          p.rot += p.rotSpeed;
+
+          if (p.y > h + 20) {
+            p.y = -20;
+            p.x = Math.random() * w;
+          }
+
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, p.r, p.r * 0.62, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        });
+        requestAnimationFrame(draw);
+      };
+      draw();
+    }
+
+    function initScrollReveal() {
+      const els = document.querySelectorAll('.fade-up');
+      if ('IntersectionObserver' in window) {
+        const obs = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) entry.target.classList.add('visible');
+          });
+        }, { threshold: 0.12 });
+        els.forEach(el => obs.observe(el));
+      } else {
+        els.forEach(el => el.classList.add('visible'));
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadSong(0, false);
+      renderContent(false);
+      initPetals();
+      initScrollReveal();
+
+      clearInterval(counterTimer);
+      counterTimer = setInterval(updateCounter, 1000);
+
+      const env = document.getElementById('envelopeTrigger');
+      const overlay = document.getElementById('envelopeOverlay');
+      const passInput = document.getElementById('passInput');
+      const unlockBtn = document.getElementById('unlockBtn');
+      const passError = document.getElementById('passError');
+
+      const checkAndOpenEnvelope = () => {
+        const entered = (passInput.value || '').trim();
+        if (entered !== SECRET_PASSWORD) {
+          passError.classList.remove('hidden');
+          passInput.classList.remove('shake');
+          void passInput.offsetWidth;
+          passInput.classList.add('shake');
+          passInput.focus();
+          return;
+        }
+        passError.classList.add('hidden');
+        env.classList.add('opening');
+        playSong(); // تشغيل الأغنية الأولى تلقائياً مع فتح الظرف
+        fireConfetti();
+        setTimeout(() => {
+          overlay.classList.add('hidden-overlay');
+          startTypingLetter();
+        }, 680);
+      };
+
+      env.addEventListener('click', checkAndOpenEnvelope);
+      unlockBtn.addEventListener('click', checkAndOpenEnvelope);
+      passInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          checkAndOpenEnvelope();
+        }
+      });
+      env.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          checkAndOpenEnvelope();
+        }
+      });
+
+      document.getElementById('closeLightboxBtn').addEventListener('click', closeLightbox);
+      document.getElementById('prevPhotoBtn').addEventListener('click', () => openLightbox(currentPhotoIdx - 1));
+      document.getElementById('nextPhotoBtn').addEventListener('click', () => openLightbox(currentPhotoIdx + 1));
+      document.getElementById('lightboxModal').addEventListener('click', (e) => {
+        if (e.target.id === 'lightboxModal') closeLightbox();
+      });
+
+      document.getElementById('drawNoteBtn').addEventListener('click', () => {
+        let nextIdx = Math.floor(Math.random() * JAR_NOTES.length);
+        if (nextIdx === lastNoteIdx) nextIdx = (nextIdx + 1) % JAR_NOTES.length;
+        lastNoteIdx = nextIdx;
+        const noteEl = document.getElementById('jarNoteText');
+        noteEl.classList.remove('note-pop');
+        void noteEl.offsetWidth;
+        noteEl.textContent = JAR_NOTES[nextIdx];
+        noteEl.classList.add('note-pop');
+        fireConfetti();
+      });
+
+      document.getElementById('musicBtn').addEventListener('click', toggleMusic);
+      document.getElementById('cardPlayBtn').addEventListener('click', toggleMusic);
+      document.getElementById('nextSongBtn').addEventListener('click', () => {
+        loadSong(currentSongIdx + 1, true);
+        showToast(`تم تشغيل: ${SONGS[currentSongIdx].title}`);
+      });
+      document.getElementById('replayTypeBtn').addEventListener('click', startTypingLetter);
+
+      document.getElementById('celebrateHeroBtn').addEventListener('click', () => {
+        heartCount++;
+        fireConfetti();
+        showToast(`وصلني حبكِ يا ${appData.fianceeName} (${heartCount}) ❤️`);
+      });
+
+      const yesBtn = document.getElementById('yesPromiseBtn');
+      const maybeBtn = document.getElementById('maybePromiseBtn');
+      const resp = document.getElementById('promiseResponse');
+
+      yesBtn.addEventListener('click', () => {
+        fireConfetti();
+        setTimeout(fireConfetti, 350);
+        resp.textContent = `وأنا أوعدكِ بأن أحبكِ أكثر في كل يوم يمرّ بيننا يا ${appData.fianceeName} ❤️`;
+        resp.classList.remove('hidden');
+        maybeBtn.style.display = 'none';
+      });
+
+      let dodgeCount = 0;
+      const moveMaybe = () => {
+        dodgeCount++;
+        const phrases = ['متأكدة؟ 😉', 'فكّري تاني!', 'مفيش خيار تاني ❤️', 'القلب قال أيوه!'];
+        maybeBtn.textContent = phrases[dodgeCount % phrases.length];
+        const rx = (Math.random() - 0.5) * 90;
+        const ry = (Math.random() - 0.5) * 28;
+        maybeBtn.style.transform = `translate(${rx}px, ${ry}px)`;
+      };
+      maybeBtn.addEventListener('click', moveMaybe);
+
+      const modal = document.getElementById('settingsModal');
+      const openModal = () => {
+        document.getElementById('inputFiancee').value = appData.fianceeName;
+        document.getElementById('inputSender').value = appData.senderName;
+        document.getElementById('inputDate').value = appData.startDate;
+        document.getElementById('inputSubtitle').value = appData.subtitle;
+        document.getElementById('inputLetter').value = appData.letter;
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      };
+      const closeModal = () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      };
+
+      document.getElementById('openSettingsBtn').addEventListener('click', openModal);
+      document.getElementById('closeSettingsBtn').addEventListener('click', closeModal);
+      document.getElementById('cancelSettingsBtn').addEventListener('click', closeModal);
+      modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+
+      document.getElementById('settingsForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        appData.fianceeName = document.getElementById('inputFiancee').value.trim() || DEFAULT_DATA.fianceeName;
+        appData.senderName = document.getElementById('inputSender').value.trim() || DEFAULT_DATA.senderName;
+        appData.startDate = document.getElementById('inputDate').value || DEFAULT_DATA.startDate;
+        appData.subtitle = document.getElementById('inputSubtitle').value.trim() || DEFAULT_DATA.subtitle;
+        appData.letter = document.getElementById('inputLetter').value.trim() || DEFAULT_DATA.letter;
+        saveAppData();
+        renderContent(true);
+        closeModal();
+        showToast('تم تحديث الصفحة بنجاح ✨');
+      });
+
+      document.getElementById('resetDefaultBtn').addEventListener('click', () => {
+        appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+        saveAppData();
+        renderContent(true);
+        closeModal();
+        showToast('تمت استعادة الإعدادات الافتراضية');
+      });
+    });
+  </script>
+</body>
+</html>
